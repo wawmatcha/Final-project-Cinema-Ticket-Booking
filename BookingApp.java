@@ -20,7 +20,12 @@ public class BookingApp {
         System.out.println(number + ". " + movie.getTitle() + " | "
             + movie.getGenre() + " | "
             + movie.getRates());
-     }     
+     }  
+     
+     public static void printScreenDetails(int number, Screen screen) {
+        System.out.println(number + ". " + screen.getName()
+            + " | + PHP " + String.format("%.2f", screen.getExtraCharge()));   
+     }
 
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
@@ -47,8 +52,16 @@ public class BookingApp {
             
          };
          
+         Screen[] screens = {
+            new Screen("2D", 175.00),
+            new Screen("4DX", 175.00),
+            new Screen("IMAX", 275.00)
+            
+          };
+         
         Movie selectedMovie = null;
         String selectedTime = null;
+        Screen selectedScreen = null;
 
         boolean running = true;
 
@@ -103,8 +116,28 @@ public class BookingApp {
                         } else {
                             selectedTime = showtimes[timeChoice - 1];
                             System.out.println("Time: " + selectedTime);
+                            
+                            System.out.println("\nSELECT SCREEN:");
+                        for (int i = 0; i < screens.length; i++) {
+                            printScreenDetails(i + 1, screens[i]);
+                        
+                        }
+                        
+                        System.out.print("Enter screen number: ");
+                        int screenChoice = sc.nextInt();
+                        sc.nextLine();
+
+                        if (screenChoice < 1 || screenChoice > screens.length) {
+                            System.out.println("Error: Screen " + screenChoice + " does not exist.");
+                            selectedMovie = null;
+                            selectedTime = null;
+                        } else {
+                            selectedScreen = screens[screenChoice - 1];
+                            System.out.println("Screen: " + selectedScreen.getName());
                         }
                     }
+                    
+                  }
 
                 } else if (choice == 3) {
                     System.out.println("Thank you for using Ticket Booking System. Goodbye!");
@@ -113,9 +146,11 @@ public class BookingApp {
                 } else {
                     System.out.println("Invalid choice. Please enter 1-3.");
                 }
-
-            } else {
-            System.out.println("\n=== " + selectedMovie.getTitle() + " | " + selectedTime + " ===");
+                
+           }else{
+            while (running) {
+            System.out.println("\n=== TICKET BOOKING SYSTEM ===");
+            System.out.println(selectedMovie.getTitle() + " | " + selectedTime + " | " + selectedScreen.getName());           
             System.out.println("1. View Seats");
             System.out.println("2. Book a Seat");
             System.out.println("3. Cancel a Booked Seat");
@@ -184,4 +219,5 @@ public class BookingApp {
         }
     }
   }
+}
 }
