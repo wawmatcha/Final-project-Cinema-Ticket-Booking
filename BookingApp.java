@@ -184,8 +184,29 @@ public class BookingApp {
                     if (foundSeat.getStatus().equals("Booked")) {
                         System.out.println("Error: Seat " + foundSeat.getSeatNumber() + " is already booked.");
                     } else {
+                        double total = selectedScreen.computeTotal(foundSeat.getPrice());
+
+                        System.out.println("Preview price: PHP " + String.format("%.2f", total)
+                            + " (" + foundSeat.getSeatType() + " seat + " + selectedScreen.getName() + " screen)");
+                        System.out.println("1. Book Seat");
+                        System.out.println("2. Cancel");
+                        System.out.print("Choice: ");
+                        int bookChoice = sc.nextInt();
+                        sc.nextLine();
+
+                        if (bookChoice != 1) {
+                            System.out.println("Booking cancelled. Seat " + foundSeat.getSeatNumber() + " is still Open.");
+                            continue;
+                        }
+                    
+                    
                         bookSeatItem((Bookable) foundSeat);
                         System.out.println("Success: Seat " + foundSeat.getSeatNumber() + " is now Booked!");
+                        
+                        selectedMovie = null;
+                        selectedTime = null;
+                        selectedScreen = null;
+                        break;
                     }
                 }
 
