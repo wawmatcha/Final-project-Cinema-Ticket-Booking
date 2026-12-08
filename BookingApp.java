@@ -15,6 +15,12 @@ public class BookingApp {
     public static void cancelSeatItem(Bookable item) {
         item.cancel();
     }
+    
+     public static void printMovieDetails(int number, Movie movie) {
+        System.out.println(number + ". " + movie.getTitle() + " | "
+            + movie.getGenre() + " | "
+            + movie.getRates());
+     }     
 
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
@@ -30,11 +36,86 @@ public class BookingApp {
             new VipSeat("V2", "Open"),
             new VipSeat("V3", "Open")
         };
+        
+        String[] times = {"10:00 AM", "1:30 PM", "3:30 PM", "5:30 PM"};
+
+        Movie[] movies = {
+            new Movie("Resident Evil", "Horror", "R-16", times),
+            new Movie("Project Hail Mary", "Sci-Fi", "PG-13", times),
+            new Movie("Hidden Figures", "Drama", "PG", times),
+            new Movie("Avengers: Doomsday", "Action", "PG-13", times)
+            
+         };
+         
+        Movie selectedMovie = null;
+        String selectedTime = null;
 
         boolean running = true;
 
         while (running) {
-            System.out.println("\n=== TICKET BOOKING SYSTEM ===");
+        
+            if (selectedTime == null) {
+                System.out.println("\n=== TICKET BOOKING SYSTEM ===");
+                System.out.println("1. View Movies");
+                System.out.println("2. Select a Movie");
+                System.out.println("3. Exit");
+                System.out.print("Choice: ");
+
+                int choice = sc.nextInt();
+                sc.nextLine();
+
+                if (choice == 1) {
+                    System.out.println("\nIn Theaters Now:");
+                    System.out.println("Movie | Genre | Rating");
+                    System.out.println("-----------------------");
+                    for (int i = 0; i < movies.length; i++) {
+                        printMovieDetails(i + 1, movies[i]);
+                    }
+
+                } else if (choice == 2) {
+                    System.out.println("\nIn Theaters Now:");
+                    for (int i = 0; i < movies.length; i++) {
+                        printMovieDetails(i + 1, movies[i]);
+                    }
+                    System.out.print("Enter movie number: ");
+                    int movieChoice = sc.nextInt();
+                    sc.nextLine();
+
+                    if (movieChoice < 1 || movieChoice > movies.length) {
+                        System.out.println("Error: Movie " + movieChoice + " does not exist.");
+                    } else {
+                        selectedMovie = movies[movieChoice - 1];
+                        System.out.println("Movie Title picked: " + selectedMovie.getTitle());
+                        System.out.println("RATED " + selectedMovie.getRates());
+
+                        String[] showtimes = selectedMovie.getShowtimes();
+                        System.out.println("\nSELECT TIME:");
+                        for (int i = 0; i < showtimes.length; i++) {
+                            System.out.println((i + 1) + ". " + showtimes[i]);
+                        }
+                        System.out.print("Enter time number: ");
+                        int timeChoice = sc.nextInt();
+                        sc.nextLine();
+
+                        if (timeChoice < 1 || timeChoice > showtimes.length) {
+                            System.out.println("Error: Time " + timeChoice + " does not exist.");
+                            selectedMovie = null;
+                        } else {
+                            selectedTime = showtimes[timeChoice - 1];
+                            System.out.println("Time: " + selectedTime);
+                        }
+                    }
+
+                } else if (choice == 3) {
+                    System.out.println("Thank you for using Ticket Booking System. Goodbye!");
+                    running = false;
+
+                } else {
+                    System.out.println("Invalid choice. Please enter 1-3.");
+                }
+
+            } else {
+            System.out.println("\n=== " + selectedMovie.getTitle() + " | " + selectedTime + " ===");
             System.out.println("1. View Seats");
             System.out.println("2. Book a Seat");
             System.out.println("3. Cancel a Booked Seat");
@@ -102,4 +183,5 @@ public class BookingApp {
             }
         }
     }
+  }
 }
