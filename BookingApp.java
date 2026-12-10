@@ -4,7 +4,8 @@ public class BookingApp {
 
     public static void printSeatDetails(Seat seat) {
         System.out.println(seat.getSeatNumber() + " | "
-            + seat.getSeatType() + " | "
+            + seat.getSeatType() + " | PHP "
+            + String.format("%.2f", seat.getPrice()) + " | "
             + seat.getStatus());
     }
 
@@ -27,7 +28,6 @@ public class BookingApp {
             + " | + PHP " + String.format("%.2f", screen.getExtraCharge()));
     }
 
-    // Helper method to generate a fresh 9-seat layout for each screening
     public static Seat[] createSeatLayout() {
         return new Seat[] {
             new RegularSeat("A1", "Open"),
@@ -60,199 +60,327 @@ public class BookingApp {
             new Screen("IMAX", 275.00)
         };
 
-        // Separate seat array for every [movie][time][screen]
-        Seat[][][][] allSeats = new Seat[movies.length][times.length][screens.length][];
+        
+        Seat[][][][] allSeats = new Seat[movies.length][screens.length][times.length][];
         for (int m = 0; m < movies.length; m++) {
-            for (int t = 0; t < times.length; t++) {
-                for (int s = 0; s < screens.length; s++) {
-                    allSeats[m][t][s] = createSeatLayout();
+            for (int s = 0; s < screens.length; s++) {
+                for (int t = 0; t < times.length; t++) {
+                    allSeats[m][s][t] = createSeatLayout();
                 }
             }
         }
 
-        int selectedMovieIndex = -1;
-        int selectedTimeIndex = -1;
-        int selectedScreenIndex = -1;
-
         boolean running = true;
 
         while (running) {
+            System.out.println("\n=== TICKET BOOKING SYSTEM ===");
+            System.out.println("1. Book Tickets");
+            System.out.println("2. Cancel a Booked Seat");
+            System.out.println("3. Exit");
+            System.out.print("Choice: ");
 
-            if (selectedScreenIndex == -1) {
-                System.out.println("\n=== TICKET BOOKING SYSTEM ===");
-                System.out.println("1. Select a Movie");
-                System.out.println("2. Exit");
-                System.out.print("Choice: ");
+            int choice = sc.nextInt();
+            sc.nextLine();
 
-                int choice = sc.nextInt();
-                sc.nextLine();
+            if (choice == 1) {
+                int step = 1;
+                int movieIndex = -1;
+                int screenIndex = -1;
+                int timeIndex = -1;
 
-                if (choice == 1) {
-                    System.out.println("\nIn Theaters Now:");
-                    System.out.println("Movie | Genre | Rating");
-                    System.out.println("-----------------------");
-                    for (int i = 0; i < movies.length; i++) {
-                        printMovieDetails(i + 1, movies[i]);
-                    }
-                    System.out.print("Enter movie number: ");
-                    int movieChoice = sc.nextInt();
-                    sc.nextLine();
+                while (step >= 1 && step <= 4) {
+                    if (step == 1) {
+                        System.out.println("\n--- STEP 1: SELECT MOVIE ---");
+                        for (int i = 0; i < movies.length; i++) {
+                            printMovieDetails(i + 1, movies[i]);
+                        }
+                        System.out.println("0. Back to Main Menu");
+                        System.out.print("Enter movie number: ");
+                        int movieChoice = sc.nextInt();
+                        sc.nextLine();
 
-                    if (movieChoice < 1 || movieChoice > movies.length) {
-                        System.out.println("Error: Movie " + movieChoice + " does not exist.");
-                    } else {
-                        selectedMovieIndex = movieChoice - 1;
-                        Movie selectedMovie = movies[selectedMovieIndex];
-                        System.out.println("Movie Title picked: " + selectedMovie.getTitle());
-                        System.out.println("RATED " + selectedMovie.getRates());
+                        if (movieChoice == 0) {
+                            step = 0;
+                        } else if (movieChoice < 1 || movieChoice > movies.length) {
+                            System.out.println("Error: Movie " + movieChoice + " does not exist. Try again.");
+                        } else {
+                            movieIndex = movieChoice - 1;
+                            System.out.println("Selected: " + movies[movieIndex].getTitle() + " (RATED " + movies[movieIndex].getRates() + ")");
+                            step = 2;
+                        }
 
-                        String[] showtimes = selectedMovie.getShowtimes();
-                        System.out.println("\nSELECT TIME:");
+                    } else if (step == 2) {
+                        System.out.println("\n--- STEP 2: SELECT SCREEN (" + movies[movieIndex].getTitle() + ") ---");
+                        for (int i = 0; i < screens.length; i++) {
+                            printScreenDetails(i + 1, screens[i]);
+                        }
+                        System.out.println("0. Back to Movies");
+                        System.out.print("Enter screen number: ");
+                        int screenChoice = sc.nextInt();
+                        sc.nextLine();
+
+                        if (screenChoice == 0) {
+                            step = 1;
+                        } else if (screenChoice < 1 || screenChoice > screens.length) {
+                            System.out.println("Error: Screen " + screenChoice + " does not exist. Try again.");
+                        } else {
+                            screenIndex = screenChoice - 1;
+                            System.out.println("Selected: " + screens[screenIndex].getName());
+                            step = 3;
+                        }
+
+                    } else if (step == 3) {
+                        String[] showtimes = movies[movieIndex].getShowtimes();
+                        System.out.println("\n--- STEP 3: SELECT TIME (" + movies[movieIndex].getTitle() + " | " + screens[screenIndex].getName() + ") ---");
                         for (int i = 0; i < showtimes.length; i++) {
                             System.out.println((i + 1) + ". " + showtimes[i]);
                         }
+                        System.out.println("0. Back to Screens");
                         System.out.print("Enter time number: ");
                         int timeChoice = sc.nextInt();
                         sc.nextLine();
 
-                        if (timeChoice < 1 || timeChoice > showtimes.length) {
-                            System.out.println("Error: Time " + timeChoice + " does not exist.");
-                            selectedMovieIndex = -1;
+                        if (timeChoice == 0) {
+                            step = 2;
+                        } else if (timeChoice < 1 || timeChoice > showtimes.length) {
+                            System.out.println("Error: Time " + timeChoice + " does not exist. Try again.");
                         } else {
-                            selectedTimeIndex = timeChoice - 1;
-                            System.out.println("Time: " + showtimes[selectedTimeIndex]);
+                            timeIndex = timeChoice - 1;
+                            System.out.println("Selected: " + showtimes[timeIndex]);
+                            step = 4;
+                        }
 
-                            System.out.println("\nSELECT SCREEN:");
-                            for (int i = 0; i < screens.length; i++) {
-                                printScreenDetails(i + 1, screens[i]);
+                    } else if (step == 4) {
+                        Movie selectedMovie = movies[movieIndex];
+                        Screen selectedScreen = screens[screenIndex];
+                        String selectedTime = selectedMovie.getShowtimes()[timeIndex];
+                        Seat[] seats = allSeats[movieIndex][screenIndex][timeIndex];
+
+                        int openCount = 0;
+                        System.out.println("\n--- AVAILABLE SEATS (" + selectedMovie.getTitle() + " | " + selectedScreen.getName() + " | " + selectedTime + ") ---");
+                        System.out.println("Seat | Type | Base Price | Status");
+                        System.out.println("------------------------------------");
+                        for (Seat currentSeat : seats) {
+                            printSeatDetails(currentSeat);
+                            if (currentSeat.getStatus().equals("Open")) {
+                                openCount++;
                             }
+                        }
 
-                            System.out.print("Enter screen number: ");
-                            int screenChoice = sc.nextInt();
+                        if (openCount == 0) {
+                            System.out.println("Sorry, all seats for this screening are already booked.");
+                            step = 3;
+                        } else {
+                            System.out.print("\nHow many seats would you like to purchase? (Available: " + openCount + ", or 0 to go back): ");
+                            int seatQuantity = sc.nextInt();
                             sc.nextLine();
 
-                            if (screenChoice < 1 || screenChoice > screens.length) {
-                                System.out.println("Error: Screen " + screenChoice + " does not exist.");
-                                selectedMovieIndex = -1;
-                                selectedTimeIndex = -1;
+                            if (seatQuantity == 0) {
+                                step = 3;
+                            } else if (seatQuantity < 1 || seatQuantity > openCount) {
+                                System.out.println("Error: Please enter a number between 1 and " + openCount + ".");
                             } else {
-                                selectedScreenIndex = screenChoice - 1;
-                                System.out.println("Screen: " + screens[selectedScreenIndex].getName());
+                                Seat[] chosenSeats = new Seat[seatQuantity];
+                                int pickedCount = 0;
+                                boolean wentBack = false;
+
+                                while (pickedCount < seatQuantity && wentBack == false) {
+                                    System.out.print("Enter seat code #" + (pickedCount + 1) + " (e.g., A1, V1, or 0 to go back): ");
+                                    String code = sc.nextLine();
+
+                                    if (code.equals("0")) {
+                                        wentBack = true;
+                                    } else {
+                                        Seat matchedSeat = null;
+                                        for (Seat currentSeat : seats) {
+                                            if (currentSeat.getSeatNumber().equals(code)) {
+                                                matchedSeat = currentSeat;
+                                            }
+                                        }
+
+                                        boolean alreadyPicked = false;
+                                        for (int i = 0; i < pickedCount; i++) {
+                                            if (chosenSeats[i].getSeatNumber().equals(code)) {
+                                                alreadyPicked = true;
+                                            }
+                                        }
+
+                                        if (matchedSeat == null) {
+                                            System.out.println("Error: Seat " + code + " does not exist. Try again.");
+                                        } else if (matchedSeat.getStatus().equals("Booked")) {
+                                            System.out.println("Error: Seat " + code + " is already booked. Pick another.");
+                                        } else if (alreadyPicked) {
+                                            System.out.println("Error: You already entered seat " + code + ". Pick another.");
+                                        } else {
+                                            chosenSeats[pickedCount] = matchedSeat;
+                                            pickedCount++;
+                                        }
+                                    }
+                                }
+
+                                if (wentBack == false) {
+                                    double grandTotal = 0;
+                                    System.out.println("\n========= BOOKING PREVIEW =========");
+                                    System.out.println("Movie  : " + selectedMovie.getTitle() + " (" + selectedMovie.getRates() + ")");
+                                    System.out.println("Screen : " + selectedScreen.getName());
+                                    System.out.println("Time   : " + selectedTime);
+                                    System.out.println("-----------------------------------");
+
+                                    for (int i = 0; i < chosenSeats.length; i++) {
+                                        Seat s = chosenSeats[i];
+                                        double seatTotal = selectedScreen.computeTotal(s.getPrice());
+                                        grandTotal += seatTotal;
+                                        System.out.println("Seat " + s.getSeatNumber() + " (" + s.getSeatType() + ") : PHP " + String.format("%.2f", seatTotal));
+                                    }
+
+                                    System.out.println("-----------------------------------");
+                                    System.out.println("TOTAL PRICE : PHP " + String.format("%.2f", grandTotal));
+                                    System.out.println("===================================");
+
+                                    int confirmChoice = -1;
+                                    while (confirmChoice != 1 && confirmChoice != 2 && confirmChoice != 0) {
+                                        System.out.println("1. Confirm Booking");
+                                        System.out.println("2. Cancel Booking");
+                                        System.out.println("0. Back to Seat Selection");
+                                        System.out.print("Choice: ");
+                                        confirmChoice = sc.nextInt();
+                                        sc.nextLine();
+
+                                        if (confirmChoice != 1 && confirmChoice != 2 && confirmChoice != 0) {
+                                            System.out.println("Error: Invalid choice. Enter 1, 2, or 0.");
+                                        }
+                                    }
+
+                                    if (confirmChoice == 1) {
+                                        for (int i = 0; i < chosenSeats.length; i++) {
+                                            bookSeatItem((Bookable) chosenSeats[i]);
+                                        }
+                                        System.out.println("Success: " + seatQuantity + " seat(s) booked!");
+                                        step = 5;                                    } else if (confirmChoice == 2) {
+                                        System.out.println("Booking cancelled. No seats were reserved.");
+                                        step = 5;
+                                    }
+                                }
                             }
                         }
                     }
-
-                } else if (choice == 2) {
-                    System.out.println("Thank you for using Ticket Booking System. Goodbye!");
-                    running = false;
-
-                } else {
-                    System.out.println("Invalid choice. Please enter 1-2.");
                 }
+
+            } else if (choice == 2) {
+                int step = 1;
+                int movieIndex = -1;
+                int screenIndex = -1;
+                int timeIndex = -1;
+
+                while (step >= 1 && step <= 4) {
+                    if (step == 1) {
+                        System.out.println("\n--- SELECT MOVIE TO CANCEL SEAT ---");
+                        for (int i = 0; i < movies.length; i++) {
+                            printMovieDetails(i + 1, movies[i]);
+                        }
+                        System.out.println("0. Back to Main Menu");
+                        System.out.print("Enter movie number: ");
+                        int movieChoice = sc.nextInt();
+                        sc.nextLine();
+
+                        if (movieChoice == 0) {
+                            step = 0;
+                        } else if (movieChoice < 1 || movieChoice > movies.length) {
+                            System.out.println("Error: Movie " + movieChoice + " does not exist. Try again.");
+                        } else {
+                            movieIndex = movieChoice - 1;
+                            step = 2;
+                        }
+
+                    } else if (step == 2) {
+                        System.out.println("\n--- SELECT SCREEN (" + movies[movieIndex].getTitle() + ") ---");
+                        for (int i = 0; i < screens.length; i++) {
+                            printScreenDetails(i + 1, screens[i]);
+                        }
+                        System.out.println("0. Back to Movies");
+                        System.out.print("Enter screen number: ");
+                        int screenChoice = sc.nextInt();
+                        sc.nextLine();
+
+                        if (screenChoice == 0) {
+                            step = 1;
+                        } else if (screenChoice < 1 || screenChoice > screens.length) {
+                            System.out.println("Error: Screen " + screenChoice + " does not exist. Try again.");
+                        } else {
+                            screenIndex = screenChoice - 1;
+                            step = 3;
+                        }
+
+                    } else if (step == 3) {
+                        String[] showtimes = movies[movieIndex].getShowtimes();
+                        System.out.println("\n--- SELECT TIME (" + movies[movieIndex].getTitle() + " | " + screens[screenIndex].getName() + ") ---");
+                        for (int i = 0; i < showtimes.length; i++) {
+                            System.out.println((i + 1) + ". " + showtimes[i]);
+                        }
+                        System.out.println("0. Back to Screens");
+                        System.out.print("Enter time number: ");
+                        int timeChoice = sc.nextInt();
+                        sc.nextLine();
+
+                        if (timeChoice == 0) {
+                            step = 2;
+                        } else if (timeChoice < 1 || timeChoice > showtimes.length) {
+                            System.out.println("Error: Time " + timeChoice + " does not exist. Try again.");
+                        } else {
+                            timeIndex = timeChoice - 1;
+                            step = 4;
+                        }
+
+                    } else if (step == 4) {
+                        Seat[] seats = allSeats[movieIndex][screenIndex][timeIndex];
+
+                        int bookedCount = 0;
+                        System.out.println("\nSeat | Type | Base Price | Status");
+                        System.out.println("------------------------------------");
+                        for (Seat currentSeat : seats) {
+                            printSeatDetails(currentSeat);
+                            if (currentSeat.getStatus().equals("Booked")) {
+                                bookedCount++;
+                            }
+                        }
+
+                        if (bookedCount == 0) {
+                            System.out.println("\nNo seats are currently booked for this screening.");
+                            step = 3;
+                        } else {
+                            System.out.print("\nEnter seat code to cancel (e.g., A1, V1, or 0 to go back): ");
+                            String cancelCode = sc.nextLine();
+
+                            if (cancelCode.equals("0")) {
+                                step = 3;
+                            } else {
+                                Seat foundSeat = null;
+                                for (Seat currentSeat : seats) {
+                                    if (currentSeat.getSeatNumber().equals(cancelCode)) {
+                                        foundSeat = currentSeat;
+                                    }
+                                }
+
+                                if (foundSeat == null) {
+                                    System.out.println("Error: Seat " + cancelCode + " does not exist. Try again.");
+                                } else if (foundSeat.getStatus().equals("Open")) {
+                                    System.out.println("Error: Seat " + foundSeat.getSeatNumber() + " is already Open. Pick a booked seat.");
+                                } else {
+                                    cancelSeatItem((Bookable) foundSeat);
+                                    System.out.println("Success: Seat " + foundSeat.getSeatNumber() + " is now Open!");
+                                    step = 5;
+                                }
+                            }
+                        }
+                    }
+                }
+
+            } else if (choice == 3) {
+                System.out.println("Thank you for using Ticket Booking System. Goodbye!");
+                running = false;
 
             } else {
-                Movie selectedMovie = movies[selectedMovieIndex];
-                String selectedTime = selectedMovie.getShowtimes()[selectedTimeIndex];
-                Screen selectedScreen = screens[selectedScreenIndex];
-                Seat[] seats = allSeats[selectedMovieIndex][selectedTimeIndex][selectedScreenIndex];
-
-                System.out.println("\n=== TICKET BOOKING SYSTEM ===");
-                System.out.println(selectedMovie.getTitle() + " | " + selectedTime + " | " + selectedScreen.getName());
-                System.out.println("1. Book a Seat");
-                System.out.println("2. Cancel a Booked Seat");
-                System.out.println("3. Back to Movies");
-                System.out.println("4. Exit");
-                System.out.print("Choice: ");
-
-                int choice = sc.nextInt();
-                sc.nextLine();
-
-                if (choice == 1) {
-                    System.out.println("\nSeat | Type | Status");
-                    System.out.println("-----------------------");
-                    for (Seat currentSeat : seats) {
-                        printSeatDetails(currentSeat);
-                    }
-
-                    System.out.print("\nEnter seat number to book (e.g., A1, V1): ");
-                    String bookCode = sc.nextLine();
-                    Seat foundSeat = null;
-
-                    for (Seat currentSeat : seats) {
-                        if (currentSeat.getSeatNumber().equals(bookCode)) {
-                            foundSeat = currentSeat;
-                        }
-                    }
-
-                    if (foundSeat == null) {
-                        System.out.println("Error: Seat " + bookCode + " does not exist.");
-                    } else {
-                        if (foundSeat.getStatus().equals("Booked")) {
-                            System.out.println("Error: Seat " + foundSeat.getSeatNumber() + " is already booked.");
-                        } else {
-                            double total = selectedScreen.computeTotal(foundSeat.getPrice());
-
-                            System.out.println("Preview price: PHP " + String.format("%.2f", total)
-                                + " (" + foundSeat.getSeatType() + " seat + " + selectedScreen.getName() + " screen)");
-                            System.out.println("1. Book Seat");
-                            System.out.println("2. Cancel");
-                            System.out.print("Choice: ");
-                            int bookChoice = sc.nextInt();
-                            sc.nextLine();
-
-                            if (bookChoice != 1) {
-                                System.out.println("Booking cancelled. Seat " + foundSeat.getSeatNumber() + " is still Open.");
-                            } else {
-                                bookSeatItem((Bookable) foundSeat);
-                                System.out.println("Success: Seat " + foundSeat.getSeatNumber() + " is now Booked!");
-
-                                selectedMovieIndex = -1;
-                                selectedTimeIndex = -1;
-                                selectedScreenIndex = -1;
-                            }
-                        }
-                    }
-
-                } else if (choice == 2) {
-                    System.out.println("\nSeat | Type | Status");
-                    System.out.println("-----------------------");
-                    for (Seat currentSeat : seats) {
-                        printSeatDetails(currentSeat);
-                    }
-
-                    System.out.print("\nEnter seat number to cancel (e.g., A1, V1): ");
-                    String cancelCode = sc.nextLine();
-                    Seat foundSeat = null;
-
-                    for (Seat currentSeat : seats) {
-                        if (currentSeat.getSeatNumber().equals(cancelCode)) {
-                            foundSeat = currentSeat;
-                        }
-                    }
-
-                    if (foundSeat == null) {
-                        System.out.println("Error: Seat " + cancelCode + " does not exist.");
-                    } else {
-                        if (foundSeat.getStatus().equals("Open")) {
-                            System.out.println("Error: Seat " + foundSeat.getSeatNumber() + " is already Open.");
-                        } else {
-                            cancelSeatItem((Bookable) foundSeat);
-                            System.out.println("Success: Seat " + foundSeat.getSeatNumber() + " is now Open!");
-                        }
-                    }
-
-                } else if (choice == 3) {
-                    selectedMovieIndex = -1;
-                    selectedTimeIndex = -1;
-                    selectedScreenIndex = -1;
-
-                } else if (choice == 4) {
-                    System.out.println("Thank you for using Ticket Booking System. Goodbye!");
-                    running = false;
-
-                } else {
-                    System.out.println("Invalid choice. Please enter 1-4.");
-                }
+                System.out.println("Invalid choice. Please enter 1-3.");
             }
         }
     }
