@@ -1,3 +1,7 @@
+package seats;
+
+import contracts.Bookable;
+
 public class VipSeat extends Seat implements Bookable{
      
    public VipSeat(String seatNumber, String status) {

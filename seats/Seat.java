@@ -1,4 +1,6 @@
-abstract class Seat {
+package seats;
+
+public abstract class Seat {
    private String seatNumber;
    private String status;
      
