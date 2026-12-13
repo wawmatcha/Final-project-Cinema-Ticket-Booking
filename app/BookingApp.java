@@ -1,3 +1,4 @@
+//package and imports
 package app;
 
 import java.util.Scanner;
@@ -11,6 +12,7 @@ import cinema.Snack;
 
 public class BookingApp {
 
+//displays seat code
     public static void printSeatDetails(Seat seat) {
         System.out.println(seat.getSeatNumber() + " | "
             + seat.getSeatType() + " | PHP "
@@ -18,25 +20,30 @@ public class BookingApp {
             + seat.getStatus());
     }
 
+//marks a seat booked
     public static void bookSeatItem(Bookable item) {
         item.book();
     }
 
+//cancel seats that are booked
     public static void cancelSeatItem(Bookable item) {
         item.cancel();
     }
 
+//displays movies
     public static void printMovieDetails(int number, Movie movie) {
         System.out.println(number + ". " + movie.getTitle() + " | "
             + movie.getGenre() + " | "
             + movie.getRates());
     }
 
+//displays type of screeb
     public static void printScreenDetails(int number, Screen screen) {
         System.out.println(number + ". " + screen.getName()
             + " | + PHP " + String.format("%.2f", screen.getExtraCharge()));
     }
 
+//polymorphic array that creates fresh objects for each screening
     public static Seat[] createSeatLayout() {
         return new Seat[] {
             new RegularSeat("A1", "Open"),
@@ -51,6 +58,7 @@ public class BookingApp {
         };
     }
 
+//error input checker
     public static int getValidInt(Scanner sc, String prompt, int min, int max) {
         while (true) {
             System.out.print(prompt);
@@ -68,11 +76,15 @@ public class BookingApp {
         }
     }
 
+//main method starts
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
+//initialization or creating objects for screening
+//time
         String[] times = {"10:00 AM", "1:30 PM", "3:30 PM", "5:30 PM"};
 
+//movies
         Movie[] movies = {
             new Movie("Resident Evil", "Horror", "R-16", times),
             new Movie("Project Hail Mary", "Sci-Fi", "PG-13", times),
@@ -80,12 +92,14 @@ public class BookingApp {
             new Movie("Avengers: Doomsday", "Action", "PG-13", times)
         };
 
+//screens
         Screen[] screens = {
             new Screen("2D", 175.00),
             new Screen("4DX", 175.00),
             new Screen("IMAX", 275.00)
         };
 
+//for snacks
         Snack popcorn = new Snack("Popcorn", 150.00);
         Snack[] drinks = {
             new Snack("Coke", 80.00),
@@ -94,6 +108,7 @@ public class BookingApp {
             new Snack("Bottled Water", 50.00)
         };
 
+//4D array that assigns an independent seat layout to every combination in screening
         Seat[][][][] allSeats = new Seat[movies.length][screens.length][times.length][];
         for (int m = 0; m < movies.length; m++) {
             for (int s = 0; s < screens.length; s++) {
@@ -113,6 +128,7 @@ public class BookingApp {
 
             int choice = getValidInt(sc, "Choice: ", 1, 3);
 
+//choice 1
             if (choice == 1) {
                 int step = 1;
                 int movieIndex = -1;
@@ -120,6 +136,7 @@ public class BookingApp {
                 int timeIndex = -1;
 
                 while (step >= 1 && step <= 4) {
+//choice 1.1: select movie
                     if (step == 1) {
                         System.out.println("\n--- STEP 1: SELECT MOVIE ---");
                         for (int i = 0; i < movies.length; i++) {
@@ -136,6 +153,7 @@ public class BookingApp {
                             step = 2;
                         }
 
+//choice 1.2: select screen
                     } else if (step == 2) {
                         System.out.println("\n--- STEP 2: SELECT SCREEN (" + movies[movieIndex].getTitle() + ") ---");
                         for (int i = 0; i < screens.length; i++) {
@@ -152,6 +170,7 @@ public class BookingApp {
                             step = 3;
                         }
 
+//choice 1.3: select time
                     } else if (step == 3) {
                         String[] showtimes = movies[movieIndex].getShowtimes();
                         System.out.println("\n--- STEP 3: SELECT TIME (" + movies[movieIndex].getTitle() + " | " + screens[screenIndex].getName() + ") ---");
@@ -169,12 +188,14 @@ public class BookingApp {
                             step = 4;
                         }
 
+//choice 1.4: seats, snacks, and booking preview
                     } else if (step == 4) {
                         Movie selectedMovie = movies[movieIndex];
                         Screen selectedScreen = screens[screenIndex];
                         String selectedTime = selectedMovie.getShowtimes()[timeIndex];
                         Seat[] seats = allSeats[movieIndex][screenIndex][timeIndex];
 
+//choice 1.4a: display available seats
                         int openCount = 0;
                         System.out.println("\n--- AVAILABLE SEATS (" + selectedMovie.getTitle() + " | " + selectedScreen.getName() + " | " + selectedTime + ") ---");
                         System.out.println("Seat | Type | Base Price | Status");
@@ -190,6 +211,7 @@ public class BookingApp {
                             System.out.println("Sorry, all seats for this screening are already booked.");
                             step = 3;
                         } else {
+//choice 1.4b: seat quantity and seat code selection
                             int seatQuantity = getValidInt(sc, "\nHow many seats would you like to purchase? (Available: " + openCount + ", or 0 to go back): ", 0, openCount);
 
                             if (seatQuantity == 0) {
@@ -233,6 +255,7 @@ public class BookingApp {
                                     }
                                 }
 
+//choice 1.4c: optional snacks and IMAX perk
                                 if (!wentBack) {
                                     boolean isImax = selectedScreen.getName().equals("IMAX");
                                     int popcornQty = 0;
@@ -265,10 +288,12 @@ public class BookingApp {
                                         }
                                         snackChoice = getValidInt(sc, "Choice: ", 0, 2);
 
+//choice 1.4c-1: popcorn quantity
                                         if (snackChoice == 1) {
                                             popcornQty = getValidInt(sc, "How many popcorn? (0 to remove, max " + seatQuantity + "): ", 0, seatQuantity);
                                             System.out.println("Popcorn x" + popcornQty + " added.");
 
+//choice 1.4c-2: drink selection and quantity
                                         } else if (snackChoice == 2) {
                                             System.out.println("\n--- DRINKS ---");
                                             for (int i = 0; i < drinks.length; i++) {
@@ -294,6 +319,7 @@ public class BookingApp {
                                         }
                                     }
 
+//choice 1.4d: compute total price and display booking preview
                                     double grandTotal = 0;
                                     System.out.println("\n========= BOOKING PREVIEW =========");
                                     System.out.println("Movie  : " + selectedMovie.getTitle() + " (" + selectedMovie.getRates() + ")");
@@ -329,6 +355,7 @@ public class BookingApp {
                                     System.out.println("TOTAL PRICE : PHP " + String.format("%.2f", grandTotal));
                                     System.out.println("===================================");
 
+//choice 1.4e: confirm or cancel booking
                                     System.out.println("1. Confirm Booking");
                                     System.out.println("2. Cancel Booking");
                                     System.out.println("0. Back to Seat Selection (resets seats & snacks)");
@@ -358,6 +385,7 @@ public class BookingApp {
                     }
                 }
 
+//choice 2
             } else if (choice == 2) {
                 int step = 1;
                 int movieIndex = -1;
@@ -365,6 +393,7 @@ public class BookingApp {
                 int timeIndex = -1;
 
                 while (step >= 1 && step <= 4) {
+//choice 2.1: select movie to cancel
                     if (step == 1) {
                         System.out.println("\n--- SELECT MOVIE TO CANCEL SEAT ---");
                         for (int i = 0; i < movies.length; i++) {
@@ -380,6 +409,7 @@ public class BookingApp {
                             step = 2;
                         }
 
+//choice 2.2: select screen to cancel
                     } else if (step == 2) {
                         System.out.println("\n--- SELECT SCREEN (" + movies[movieIndex].getTitle() + ") ---");
                         for (int i = 0; i < screens.length; i++) {
@@ -395,6 +425,7 @@ public class BookingApp {
                             step = 3;
                         }
 
+//choice 2.3: select time to cancel
                     } else if (step == 3) {
                         String[] showtimes = movies[movieIndex].getShowtimes();
                         System.out.println("\n--- SELECT TIME (" + movies[movieIndex].getTitle() + " | " + screens[screenIndex].getName() + ") ---");
@@ -411,6 +442,7 @@ public class BookingApp {
                             step = 4;
                         }
 
+//choice 2.4: enter booked seat code to cancel
                     } else if (step == 4) {
                         Seat[] seats = allSeats[movieIndex][screenIndex][timeIndex];
 
@@ -455,6 +487,8 @@ public class BookingApp {
                     }
                 }
 
+
+//choice 3
             } else if (choice == 3) {
                 System.out.println("Thank you for using Ticket Booking System. Goodbye!");
                 running = false;
