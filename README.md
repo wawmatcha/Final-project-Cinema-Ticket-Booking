@@ -4,7 +4,7 @@
 **Section:** 2E  
 **Group Members:**
 * **Carl R. Salazar** (`@SalazarCarl`)
-* **[Kyra Kay Tomaquin]** (`@wawmatcha`)
+* **Kyra Kay Tomaquin** (`@wawmatcha`)
 
 ---
 
@@ -20,7 +20,7 @@ A menu-driven Java console application for a cinema ticket booking system built 
 
 ## Class Diagram & Package Architecture
 
-![Class Diagram](class-diagram.png)
+![Class Diagram](./class-diagram.jpg)
 
 ```text
 Final-project-Cinema-Ticket-Booking/
@@ -48,7 +48,7 @@ Final-project-Cinema-Ticket-Booking/
   * 4D `allSeats` array for separate seat tracking per movie, screen, and showtime
   * Multi-seat selection, step-by-step navigation, input validation (`getValidInt`), and package organization
 
-* **[Kyra Kay Tomaquin] (`@wawmatcha`):**
+* **Kyra Kay Tomaquin (`@wawmatcha`):**
   * `Movie` model and movie selection feature
   * `Screen` model, screen formats (`2D`, `4DX`, `IMAX`), and extra charge pricing (`computeTotal`)
   * Itemized booking price preview
