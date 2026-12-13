@@ -1,3 +1,5 @@
+package cinema;
+
 public class Movie {
    private String title;
    private String genre;

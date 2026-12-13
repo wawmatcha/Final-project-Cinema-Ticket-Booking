@@ -1,3 +1,5 @@
+package cinema;
+
 public class Screen {
    private String name;
    private double extraCharge;

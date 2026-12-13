@@ -1,3 +1,7 @@
+package seats;
+
+import contracts.Bookable;
+
 public class RegularSeat extends Seat implements Bookable {
      
    public RegularSeat(String seatNumber, String status) {

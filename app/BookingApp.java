@@ -1,4 +1,13 @@
+package app;
+
 import java.util.Scanner;
+import contracts.Bookable;
+import seats.Seat;
+import seats.RegularSeat;
+import seats.VipSeat;
+import cinema.Movie;
+import cinema.Screen;
+import cinema.Snack;
 
 public class BookingApp {
 
@@ -42,6 +51,23 @@ public class BookingApp {
         };
     }
 
+    public static int getValidInt(Scanner sc, String prompt, int min, int max) {
+        while (true) {
+            System.out.print(prompt);
+            if (sc.hasNextInt()) {
+                int value = sc.nextInt();
+                sc.nextLine();
+                if (value >= min && value <= max) {
+                    return value;
+                }
+                System.out.println("Error: Please enter a number between " + min + " and " + max + ".");
+            } else {
+                String invalid = sc.nextLine();
+                System.out.println("Error: '" + invalid + "' is not a valid number. Try again.");
+            }
+        }
+    }
+
     public static void main(String[] args) {
         Scanner sc = new Scanner(System.in);
 
@@ -59,17 +85,15 @@ public class BookingApp {
             new Screen("4DX", 175.00),
             new Screen("IMAX", 275.00)
         };
-        
+
         Snack popcorn = new Snack("Popcorn", 150.00);
-        Snack[] drinks = {   
+        Snack[] drinks = {
             new Snack("Coke", 80.00),
             new Snack("Sprite", 80.00),
             new Snack("Royal", 80.00),
             new Snack("Bottled Water", 50.00)
-            
         };
 
-        
         Seat[][][][] allSeats = new Seat[movies.length][screens.length][times.length][];
         for (int m = 0; m < movies.length; m++) {
             for (int s = 0; s < screens.length; s++) {
@@ -86,10 +110,8 @@ public class BookingApp {
             System.out.println("1. Book Tickets");
             System.out.println("2. Cancel a Booked Seat");
             System.out.println("3. Exit");
-            System.out.print("Choice: ");
 
-            int choice = sc.nextInt();
-            sc.nextLine();
+            int choice = getValidInt(sc, "Choice: ", 1, 3);
 
             if (choice == 1) {
                 int step = 1;
@@ -104,14 +126,10 @@ public class BookingApp {
                             printMovieDetails(i + 1, movies[i]);
                         }
                         System.out.println("0. Back to Main Menu");
-                        System.out.print("Enter movie number: ");
-                        int movieChoice = sc.nextInt();
-                        sc.nextLine();
+                        int movieChoice = getValidInt(sc, "Enter movie number: ", 0, movies.length);
 
                         if (movieChoice == 0) {
                             step = 0;
-                        } else if (movieChoice < 1 || movieChoice > movies.length) {
-                            System.out.println("Error: Movie " + movieChoice + " does not exist. Try again.");
                         } else {
                             movieIndex = movieChoice - 1;
                             System.out.println("Selected: " + movies[movieIndex].getTitle() + " (RATED " + movies[movieIndex].getRates() + ")");
@@ -124,14 +142,10 @@ public class BookingApp {
                             printScreenDetails(i + 1, screens[i]);
                         }
                         System.out.println("0. Back to Movies");
-                        System.out.print("Enter screen number: ");
-                        int screenChoice = sc.nextInt();
-                        sc.nextLine();
+                        int screenChoice = getValidInt(sc, "Enter screen number: ", 0, screens.length);
 
                         if (screenChoice == 0) {
                             step = 1;
-                        } else if (screenChoice < 1 || screenChoice > screens.length) {
-                            System.out.println("Error: Screen " + screenChoice + " does not exist. Try again.");
                         } else {
                             screenIndex = screenChoice - 1;
                             System.out.println("Selected: " + screens[screenIndex].getName());
@@ -145,14 +159,10 @@ public class BookingApp {
                             System.out.println((i + 1) + ". " + showtimes[i]);
                         }
                         System.out.println("0. Back to Screens");
-                        System.out.print("Enter time number: ");
-                        int timeChoice = sc.nextInt();
-                        sc.nextLine();
+                        int timeChoice = getValidInt(sc, "Enter time number: ", 0, showtimes.length);
 
                         if (timeChoice == 0) {
                             step = 2;
-                        } else if (timeChoice < 1 || timeChoice > showtimes.length) {
-                            System.out.println("Error: Time " + timeChoice + " does not exist. Try again.");
                         } else {
                             timeIndex = timeChoice - 1;
                             System.out.println("Selected: " + showtimes[timeIndex]);
@@ -180,36 +190,32 @@ public class BookingApp {
                             System.out.println("Sorry, all seats for this screening are already booked.");
                             step = 3;
                         } else {
-                            System.out.print("\nHow many seats would you like to purchase? (Available: " + openCount + ", or 0 to go back): ");
-                            int seatQuantity = sc.nextInt();
-                            sc.nextLine();
+                            int seatQuantity = getValidInt(sc, "\nHow many seats would you like to purchase? (Available: " + openCount + ", or 0 to go back): ", 0, openCount);
 
                             if (seatQuantity == 0) {
                                 step = 3;
-                            } else if (seatQuantity < 1 || seatQuantity > openCount) {
-                                System.out.println("Error: Please enter a number between 1 and " + openCount + ".");
                             } else {
                                 Seat[] chosenSeats = new Seat[seatQuantity];
                                 int pickedCount = 0;
                                 boolean wentBack = false;
 
-                                while (pickedCount < seatQuantity && wentBack == false) {
+                                while (pickedCount < seatQuantity && !wentBack) {
                                     System.out.print("Enter seat code #" + (pickedCount + 1) + " (e.g., A1, V1, or 0 to go back): ");
-                                    String code = sc.nextLine();
+                                    String code = sc.nextLine().trim();
 
                                     if (code.equals("0")) {
                                         wentBack = true;
                                     } else {
                                         Seat matchedSeat = null;
                                         for (Seat currentSeat : seats) {
-                                            if (currentSeat.getSeatNumber().equals(code)) {
+                                            if (currentSeat.getSeatNumber().equalsIgnoreCase(code)) {
                                                 matchedSeat = currentSeat;
                                             }
                                         }
 
                                         boolean alreadyPicked = false;
                                         for (int i = 0; i < pickedCount; i++) {
-                                            if (chosenSeats[i].getSeatNumber().equals(code)) {
+                                            if (chosenSeats[i].getSeatNumber().equalsIgnoreCase(code)) {
                                                 alreadyPicked = true;
                                             }
                                         }
@@ -217,9 +223,9 @@ public class BookingApp {
                                         if (matchedSeat == null) {
                                             System.out.println("Error: Seat " + code + " does not exist. Try again.");
                                         } else if (matchedSeat.getStatus().equals("Booked")) {
-                                            System.out.println("Error: Seat " + code + " is already booked. Pick another.");
+                                            System.out.println("Error: Seat " + matchedSeat.getSeatNumber() + " is already booked. Pick another.");
                                         } else if (alreadyPicked) {
-                                            System.out.println("Error: You already entered seat " + code + ". Pick another.");
+                                            System.out.println("Error: You already entered seat " + matchedSeat.getSeatNumber() + ". Pick another.");
                                         } else {
                                             chosenSeats[pickedCount] = matchedSeat;
                                             pickedCount++;
@@ -227,20 +233,20 @@ public class BookingApp {
                                     }
                                 }
 
-                                if (wentBack == false) {
-                                    boolean isImax = selectedScreen.getName().equals("IMAX");   
-                                    int popcornQty = 0;   
-                                    Snack selectedDrink = null;   
-                                    int drinkQty = 0;   
+                                if (!wentBack) {
+                                    boolean isImax = selectedScreen.getName().equals("IMAX");
+                                    int popcornQty = 0;
+                                    Snack selectedDrink = null;
+                                    int drinkQty = 0;
                                     int snackChoice = -1;
- 
-                                    while (snackChoice != 0) {   
+
+                                    while (snackChoice != 0) {
                                         System.out.println("\n--- SNACKS (optional) ---");
-                                        if (isImax) {  
+                                        if (isImax) {
                                             System.out.println("IMAX perk: FREE chips and bottled water for every ticket!");
                                         }
-                                        
-                                         if (popcornQty > 0 || selectedDrink != null) {
+
+                                        if (popcornQty > 0 || selectedDrink != null) {
                                             System.out.println("Your snacks so far:");
                                             if (popcornQty > 0) {
                                                 System.out.println("  Popcorn x" + popcornQty);
@@ -249,83 +255,45 @@ public class BookingApp {
                                                 System.out.println("  " + selectedDrink.getName() + " x" + drinkQty);
                                             }
                                         }
-                                        
+
                                         System.out.println("1. Popcorn - PHP " + String.format("%.2f", popcorn.getPrice()) + " each (choose your flavor at the counter)");
                                         System.out.println("2. Drinks");
                                         if (popcornQty > 0 || selectedDrink != null) {
                                             System.out.println("0. Done - continue to booking preview");
-                                            
                                         } else {
                                             System.out.println("0. Skip snacks - continue to booking preview");
-                                        }                                        
-                                        System.out.print("Choice: ");
-                                        snackChoice = sc.nextInt();
-                                        sc.nextLine();
- 
-                                        if (snackChoice == 1) {   
-                                       int qty = -1;
- 
-                                            while (qty < 0 || qty > seatQuantity) {
-                                                System.out.print("How many popcorn? (0 to remove, max " + seatQuantity + "): ");
-                                                qty = sc.nextInt();
-                                                sc.nextLine();
- 
-                                                if (qty < 0 || qty > seatQuantity) {
-                                                    System.out.println("Error: Popcorn is limited to " + seatQuantity + " (one per ticket). Enter 0 to " + seatQuantity + ".");                                                }
-                                            }
- 
-                                            popcornQty = qty;
+                                        }
+                                        snackChoice = getValidInt(sc, "Choice: ", 0, 2);
+
+                                        if (snackChoice == 1) {
+                                            popcornQty = getValidInt(sc, "How many popcorn? (0 to remove, max " + seatQuantity + "): ", 0, seatQuantity);
                                             System.out.println("Popcorn x" + popcornQty + " added.");
- 
-                                        } else if (snackChoice == 2) {   
+
+                                        } else if (snackChoice == 2) {
                                             System.out.println("\n--- DRINKS ---");
                                             for (int i = 0; i < drinks.length; i++) {
                                                 System.out.println((i + 1) + ". " + drinks[i].getName() + " - PHP " + String.format("%.2f", drinks[i].getPrice()));
                                             }
                                             System.out.println("0. No drink");
-                                            
-                                          int drinkChoice = -1;
- 
-                                            while (drinkChoice < 0 || drinkChoice > drinks.length) {
-                                                System.out.print("Enter drink number: ");
-                                                drinkChoice = sc.nextInt();
-                                                sc.nextLine();
- 
-                                                if (drinkChoice < 0 || drinkChoice > drinks.length) {
-                                                    System.out.println("Error: Drink " + drinkChoice + " does not exist.");
-                                                }
-                                            }
- 
+
+                                            int drinkChoice = getValidInt(sc, "Enter drink number: ", 0, drinks.length);
+
                                             if (drinkChoice == 0) {
                                                 selectedDrink = null;
                                                 drinkQty = 0;
                                                 System.out.println("Drink removed.");
-                                                
-                                                } else {
-                                                 int qty = 0;
- 
-                                                while (qty < 1 || qty > seatQuantity) {
-                                                     System.out.print("How many " + drinks[drinkChoice - 1].getName() + "? (max " + seatQuantity + "): ");                                                   
-                                                      qty = sc.nextInt();
-                                                    sc.nextLine();
- 
-                                                    if (qty < 1 || qty > seatQuantity) {
-                                                       System.out.println("Error: Drinks are limited to " + seatQuantity + " (one per ticket). Enter 1 to " + seatQuantity + ".");                                                   
-                                                        }
+                                            } else {
+                                                int qty = getValidInt(sc, "How many " + drinks[drinkChoice - 1].getName() + "? (max " + seatQuantity + "): ", 1, seatQuantity);
+                                                if (selectedDrink != null && !selectedDrink.getName().equals(drinks[drinkChoice - 1].getName())) {
+                                                    System.out.println("Note: Replaced " + selectedDrink.getName() + " with " + drinks[drinkChoice - 1].getName() + ".");
                                                 }
- 
                                                 selectedDrink = drinks[drinkChoice - 1];
                                                 drinkQty = qty;
                                                 System.out.println(selectedDrink.getName() + " x" + drinkQty + " added.");
-                                                
-                                                }
-                                       
-                                        } else if (snackChoice != 0) {   
-                                            System.out.println("Error: Invalid choice. Enter 1, 2, or 0.");
+                                            }
                                         }
                                     }
-                                
-                               
+
                                     double grandTotal = 0;
                                     System.out.println("\n========= BOOKING PREVIEW =========");
                                     System.out.println("Movie  : " + selectedMovie.getTitle() + " (" + selectedMovie.getRates() + ")");
@@ -338,23 +306,22 @@ public class BookingApp {
                                         double seatTotal = selectedScreen.computeTotal(s.getPrice());
                                         grandTotal += seatTotal;
                                         System.out.println("Seat " + s.getSeatNumber() + " (" + s.getSeatType() + ") : PHP " + String.format("%.2f", seatTotal));
-                                        
-                                      }
- 
-                                    if (popcornQty > 0) {   
+                                    }
+
+                                    if (popcornQty > 0) {
                                         double popcornTotal = popcornQty * popcorn.getPrice();
-                                        grandTotal += popcornTotal;  
+                                        grandTotal += popcornTotal;
                                         System.out.println("Popcorn x" + popcornQty + " : PHP " + String.format("%.2f", popcornTotal));
                                         System.out.println("  (flavor: choose at the counter)");
                                     }
- 
-                                    if (selectedDrink != null) {   
+
+                                    if (selectedDrink != null) {
                                         double drinkTotal = drinkQty * selectedDrink.getPrice();
-                                        grandTotal += drinkTotal;   
+                                        grandTotal += drinkTotal;
                                         System.out.println(selectedDrink.getName() + " x" + drinkQty + " : PHP " + String.format("%.2f", drinkTotal));
                                     }
- 
-                                    if (isImax) {  
+
+                                    if (isImax) {
                                         System.out.println("FREE (IMAX): " + seatQuantity + " chips + " + seatQuantity + " bottled water");
                                     }
 
@@ -362,34 +329,26 @@ public class BookingApp {
                                     System.out.println("TOTAL PRICE : PHP " + String.format("%.2f", grandTotal));
                                     System.out.println("===================================");
 
-                                    int confirmChoice = -1;
-                                    while (confirmChoice != 1 && confirmChoice != 2 && confirmChoice != 0) {
-                                        System.out.println("1. Confirm Booking");
-                                        System.out.println("2. Cancel Booking");
-                                        System.out.println("0. Back to Seat Selection");
-                                        System.out.print("Choice: ");
-                                        confirmChoice = sc.nextInt();
-                                        sc.nextLine();
-
-                                        if (confirmChoice != 1 && confirmChoice != 2 && confirmChoice != 0) {
-                                            System.out.println("Error: Invalid choice. Enter 1, 2, or 0.");
-                                        }
-                                    }
+                                    System.out.println("1. Confirm Booking");
+                                    System.out.println("2. Cancel Booking");
+                                    System.out.println("0. Back to Seat Selection (resets seats & snacks)");
+                                    int confirmChoice = getValidInt(sc, "Choice: ", 0, 2);
 
                                     if (confirmChoice == 1) {
                                         for (int i = 0; i < chosenSeats.length; i++) {
                                             bookSeatItem((Bookable) chosenSeats[i]);
                                         }
                                         System.out.println("Success: " + seatQuantity + " seat(s) booked!");
-                                        
-                                        if (popcornQty > 0 || selectedDrink != null || isImax) {   
+
+                                        if (popcornQty > 0 || selectedDrink != null || isImax) {
                                             System.out.println("Your snacks are paid. Claim them at the counter.");
                                         }
-                                        if (popcornQty > 0) {   
+                                        if (popcornQty > 0) {
                                             System.out.println("Tell the counter which popcorn flavor you want.");
                                         }
-                                        
-                                        step = 5;                                    } else if (confirmChoice == 2) {
+
+                                        step = 5;
+                                    } else if (confirmChoice == 2) {
                                         System.out.println("Booking cancelled. No seats were reserved.");
                                         step = 5;
                                     }
@@ -412,14 +371,10 @@ public class BookingApp {
                             printMovieDetails(i + 1, movies[i]);
                         }
                         System.out.println("0. Back to Main Menu");
-                        System.out.print("Enter movie number: ");
-                        int movieChoice = sc.nextInt();
-                        sc.nextLine();
+                        int movieChoice = getValidInt(sc, "Enter movie number: ", 0, movies.length);
 
                         if (movieChoice == 0) {
                             step = 0;
-                        } else if (movieChoice < 1 || movieChoice > movies.length) {
-                            System.out.println("Error: Movie " + movieChoice + " does not exist. Try again.");
                         } else {
                             movieIndex = movieChoice - 1;
                             step = 2;
@@ -431,14 +386,10 @@ public class BookingApp {
                             printScreenDetails(i + 1, screens[i]);
                         }
                         System.out.println("0. Back to Movies");
-                        System.out.print("Enter screen number: ");
-                        int screenChoice = sc.nextInt();
-                        sc.nextLine();
+                        int screenChoice = getValidInt(sc, "Enter screen number: ", 0, screens.length);
 
                         if (screenChoice == 0) {
                             step = 1;
-                        } else if (screenChoice < 1 || screenChoice > screens.length) {
-                            System.out.println("Error: Screen " + screenChoice + " does not exist. Try again.");
                         } else {
                             screenIndex = screenChoice - 1;
                             step = 3;
@@ -451,14 +402,10 @@ public class BookingApp {
                             System.out.println((i + 1) + ". " + showtimes[i]);
                         }
                         System.out.println("0. Back to Screens");
-                        System.out.print("Enter time number: ");
-                        int timeChoice = sc.nextInt();
-                        sc.nextLine();
+                        int timeChoice = getValidInt(sc, "Enter time number: ", 0, showtimes.length);
 
                         if (timeChoice == 0) {
                             step = 2;
-                        } else if (timeChoice < 1 || timeChoice > showtimes.length) {
-                            System.out.println("Error: Time " + timeChoice + " does not exist. Try again.");
                         } else {
                             timeIndex = timeChoice - 1;
                             step = 4;
@@ -482,14 +429,14 @@ public class BookingApp {
                             step = 3;
                         } else {
                             System.out.print("\nEnter seat code to cancel (e.g., A1, V1, or 0 to go back): ");
-                            String cancelCode = sc.nextLine();
+                            String cancelCode = sc.nextLine().trim();
 
                             if (cancelCode.equals("0")) {
                                 step = 3;
                             } else {
                                 Seat foundSeat = null;
                                 for (Seat currentSeat : seats) {
-                                    if (currentSeat.getSeatNumber().equals(cancelCode)) {
+                                    if (currentSeat.getSeatNumber().equalsIgnoreCase(cancelCode)) {
                                         foundSeat = currentSeat;
                                     }
                                 }
@@ -511,9 +458,6 @@ public class BookingApp {
             } else if (choice == 3) {
                 System.out.println("Thank you for using Ticket Booking System. Goodbye!");
                 running = false;
-
-            } else {
-                System.out.println("Invalid choice. Please enter 1-3.");
             }
         }
     }
